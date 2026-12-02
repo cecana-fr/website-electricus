@@ -7,9 +7,10 @@ import '../styles/site.css';
 interface Props {
   title: string;
   description: string;
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/images/charging-office.webp', Astro.site);
 const links = [
@@ -27,6 +28,7 @@ const links = [
     <meta name="description" content={description} />
     <meta name="theme-color" content="#20583F" />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />

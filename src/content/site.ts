@@ -4,6 +4,13 @@ export const contact = {
   phoneHref: 'tel:+33651852969',
 };
 
+// OSForms endpoint receiving the contact form. The honeypot name must match
+// the "Honeypot Field Name" setting of the form in the OSForms dashboard.
+export const osforms = {
+  endpoint: 'https://osforms.com/api/v1/f/REPLACE_SLUG',
+  honeypot: '_gotcha',
+};
+
 export const solutions = {
   enterprise: {
     name: 'Entreprises',
