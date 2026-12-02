@@ -1,6 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
-import { contact } from '../content/site';
+import { contact, osforms } from '../content/site';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
 const description = 'Présentez votre projet de recharge à Electricus. Contactez Franck Martin par téléphone ou par e-mail.';
@@ -26,8 +26,8 @@ const emailHref = `mailto:${contact.email}`;
 
     <section class="contact-form-panel" id="projet" aria-labelledby="contact-form-title">
       <h2 id="contact-form-title">Présentez votre projet</h2>
-      <p id="contact-instructions">Le formulaire ouvre un brouillon dans votre messagerie. Vous pourrez le relire et l’envoyer.</p>
-      <form id="project-form" aria-labelledby="contact-form-title" aria-describedby="contact-instructions form-required" data-recipient={emailHref} hidden>
+      <p id="contact-instructions">Votre demande est transmise directement à Electricus, qui vous répond rapidement.</p>
+      <form id="project-form" action={osforms.endpoint} method="post" aria-labelledby="contact-form-title" aria-describedby="contact-instructions form-required">
         <p id="form-required" class="form-note">Les champs marqués d’un astérisque sont obligatoires.</p>
         <div class="field-row">
           <div class="field">
@@ -39,53 +39,66 @@ const emailHref = `mailto:${contact.email}`;
             <input id="email" name="email" type="email" autocomplete="email" maxlength="180" required />
           </div>
         </div>
-        <div class="field">
-          <label for="organization">Entreprise ou établissement</label>
-          <input id="organization" name="organization" autocomplete="organization" maxlength="120" />
+        <div class="field-row">
+          <div class="field">
+            <label for="phone">Téléphone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+          </div>
+          <div class="field">
+            <label for="company">Entreprise ou établissement</label>
+            <input id="company" name="company" autocomplete="organization" maxlength="120" />
+          </div>
         </div>
         <div class="field">
           <label for="message">Votre projet <span aria-hidden="true">*</span></label>
           <textarea id="message" name="message" rows="5" maxlength="800" required></textarea>
         </div>
-        <button class="button button-green" type="submit">Ouvrir le brouillon d’e-mail <Icon name="arrow-up-right" /></button>
+        <div class="visually-hidden" aria-hidden="true">
+          <label for="contact-website">Ne pas remplir ce champ</label>
+          <input id="contact-website" name={osforms.honeypot} tabindex="-1" autocomplete="off" />
+        </div>
+        <button class="button button-green" type="submit">Envoyer ma demande <Icon name="arrow-up-right" /></button>
       </form>
-      <noscript><p><a href={emailHref}>Écrire à Electricus</a> depuis votre messagerie.</p></noscript>
-      <p class="form-note form-status" role="status" id="contact-status"></p>
-      <a class="text-link" id="draft-link" hidden>Rouvrir le brouillon d’e-mail <Icon name="arrow-up-right" /></a>
+      <p class="form-note form-status" role="status" id="contact-status" tabindex="-1"></p>
     </section>
   </div>
 </SiteLayout>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('#project-form');
-  const draftLink = document.querySelector<HTMLAnchorElement>('#draft-link');
-  const status = document.querySelector('#contact-status');
-  const recipient = form?.dataset.recipient;
+  const status = document.querySelector<HTMLElement>('#contact-status');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
-  if (form && draftLink && status && recipient) {
-    form.hidden = false;
-    form.addEventListener('submit', (event) => {
+  const failure = 'L’envoi n’a pas abouti. Réessayez ou contactez-nous par téléphone ou par e-mail.';
+  const tooMany = 'Trop de demandes envoyées. Réessayez dans un instant.';
+  const success = 'Merci, votre demande a bien été envoyée. Nous revenons vers vous rapidement.';
+
+  if (form && status && submit) {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const values = new FormData(form);
-      const name = String(values.get('name')).trim();
-      const email = String(values.get('email')).trim();
-      const organization = String(values.get('organization')).trim();
-      const message = String(values.get('message')).trim();
+      submit.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      status.textContent = 'Envoi en cours…';
 
-      const body = [
-        'Bonjour,',
-        '',
-        message,
-        '',
-        `Nom : ${name}`,
-        `E-mail : ${email}`,
-        ...(organization ? [`Entreprise ou établissement : ${organization}`] : []),
-      ].join('\r\n');
-
-      draftLink.href = `${recipient}?subject=${encodeURIComponent('Projet de recharge électrique')}&body=${encodeURIComponent(body)}`;
-      draftLink.hidden = false;
-      status.textContent = 'Envoyez le brouillon depuis votre messagerie. Si elle ne s’ouvre pas, vous pouvez utiliser les coordonnées ci-contre.';
-      draftLink.click();
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (response.ok) {
+          form.reset();
+          status.textContent = success;
+          status.focus();
+        } else {
+          status.textContent = response.status === 429 ? tooMany : failure;
+        }
+      } catch {
+        status.textContent = failure;
+      } finally {
+        submit.disabled = false;
+        form.removeAttribute('aria-busy');
+      }
     });
   }
 </script>
