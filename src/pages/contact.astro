@@ -39,13 +39,19 @@ const emailHref = `mailto:${contact.email}`;
             <input id="email" name="email" type="email" autocomplete="email" maxlength="180" required />
           </div>
         </div>
-        <div class="field">
-          <label for="organization">Entreprise ou établissement</label>
-          <input id="organization" name="organization" autocomplete="organization" maxlength="120" />
+        <div class="field-row">
+          <div class="field">
+            <label for="phone">Téléphone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+          </div>
+          <div class="field">
+            <label for="company">Entreprise ou établissement</label>
+            <input id="company" name="company" autocomplete="organization" maxlength="120" />
+          </div>
         </div>
         <div class="field">
-          <label for="message">Votre projet <span aria-hidden="true">*</span></label>
-          <textarea id="message" name="message" rows="5" maxlength="800" required></textarea>
+          <label for="project">Votre projet <span aria-hidden="true">*</span></label>
+          <textarea id="project" name="project" rows="5" maxlength="800" required></textarea>
         </div>
         <div class="visually-hidden" aria-hidden="true">
           <label for="contact-website">Ne pas remplir ce champ</label>

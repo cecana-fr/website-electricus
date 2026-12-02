@@ -7,7 +7,7 @@ export const contact = {
 // OSForms endpoint receiving the contact form. The honeypot name must match
 // the "Honeypot Field Name" setting of the form in the OSForms dashboard.
 export const osforms = {
-  endpoint: 'https://osforms.com/api/v1/f/REPLACE_SLUG',
+  endpoint: 'https://osforms.com/api/v1/f/V6FyR886BnrZ',
   honeypot: '_gotcha',
 };
 
